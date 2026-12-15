@@ -1,10 +1,8 @@
 import "server-only";
 
 import { cache } from "react";
-import { createClient as createSupabaseClient } from "@supabase/supabase-js";
-import type { Database, Json } from "@food-platform/shared";
+import type { Json } from "@food-platform/shared";
 import { createClient } from "@/lib/supabase/server";
-import { getSupabasePublicConfig } from "@/lib/supabase/env";
 import type { Locale } from "@/i18n/routing";
 import type {
   MenuCatalog,
@@ -20,13 +18,70 @@ const accents: readonly ProductAccent[] = [
   "basil",
 ];
 
-async function createMenuClient() {
-  if (process.env.GITHUB_PAGES === "true") {
-    const { url, publishableKey } = getSupabasePublicConfig();
-    return createSupabaseClient<Database>(url, publishableKey);
-  }
+const sampleCategories = {
+  uz: [
+    { id: "burgers", name: "Burgerlar" },
+    { id: "chicken", name: "Tovuq" },
+    { id: "sides", name: "Gazaklar" },
+    { id: "drinks", name: "Ichimliklar" },
+  ],
+  ru: [
+    { id: "burgers", name: "Бургеры" },
+    { id: "chicken", name: "Курица" },
+    { id: "sides", name: "Закуски" },
+    { id: "drinks", name: "Напитки" },
+  ],
+} satisfies Record<Locale, MenuCatalog["categories"]>;
 
-  return createClient();
+const sampleProducts = {
+  uz: [
+    ["smash-classic", "Klassik Smash", "Cheddar, tuzlangan bodring va uy sousi.", "burgers", 42000],
+    ["double-smash", "Ikki Qavat", "Ikki kotlet, pishloq va qarsildoq piyoz.", "burgers", 56000],
+    ["crispy-chicken", "Qarsildoq Tovuq", "Qarsildoq tovuq va yengil karam salati.", "chicken", 39000],
+    ["loaded-fries", "Pishloqli Kartoshka", "Qarsildoq kartoshka va pishloq sousi.", "sides", 22000],
+    ["onion-rings", "Piyoz Halqalari", "Oltin rangda qovurilgan piyoz halqalari.", "sides", 18000],
+    ["vanilla-shake", "Vanil Sheyk", "Sutli vanil sheyk.", "drinks", 24000],
+  ],
+  ru: [
+    ["smash-classic", "Классический смэш", "Чеддер, маринованный огурец и фирменный соус.", "burgers", 42000],
+    ["double-smash", "Двойной смэш", "Две котлеты, сыр и хрустящий лук.", "burgers", 56000],
+    ["crispy-chicken", "Хрустящая курица", "Хрустящая курица с лёгким салатом из капусты.", "chicken", 39000],
+    ["loaded-fries", "Картофель с сыром", "Хрустящий картофель с сырным соусом.", "sides", 22000],
+    ["onion-rings", "Луковые кольца", "Золотистые хрустящие луковые кольца.", "sides", 18000],
+    ["vanilla-shake", "Ванильный шейк", "Молочный ванильный коктейль.", "drinks", 24000],
+  ],
+} satisfies Record<
+  Locale,
+  readonly [string, string, string, string, number][]
+>;
+
+function getSampleCatalog(locale: Locale): MenuCatalog {
+  return {
+    categories: sampleCategories[locale],
+    products: sampleProducts[locale].map(
+      ([id, name, description, categoryId, priceUzs], index) => ({
+        id: `sample-${id}`,
+        categoryId,
+        name,
+        description,
+        priceUzs,
+        imageUrl: null,
+        isFeatured: index < 2,
+        accent: accents[index % accents.length] ?? "yellow",
+        options: [],
+      }),
+    ),
+    restaurant: {
+      id: "sample-restaurant",
+      name: "Bun Run",
+      address: null,
+      phone: null,
+      currency: "UZS",
+      pickupEnabled: false,
+      minimumOrderAmount: 0,
+      workingHours: {},
+    },
+  };
 }
 
 function localizedText(value: Json, locale: Locale): string {
@@ -40,7 +95,11 @@ function localizedText(value: Json, locale: Locale): string {
 
 export const getMenuCatalog = cache(
   async (locale: Locale): Promise<MenuCatalog> => {
-    const supabase = await createMenuClient();
+    if (process.env.GITHUB_PAGES === "true") {
+      return getSampleCatalog(locale);
+    }
+
+    const supabase = await createClient();
     const { data: restaurant, error: restaurantError } = await supabase
       .from("restaurants")
       .select("id, name, address, phone, currency")

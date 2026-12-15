@@ -138,7 +138,6 @@
     },
     "subtotal": "Jami",
     "checkout": "Rasmiylashtirish",
-    "staticOrderSubmitted": "Buyurtma qabul qilindi. Bu statik saytda buyurtma holatini kuzatib bo‘lmaydi.",
     "paymentAtRestaurant": "Restoranda to'lash",
     "pickup": "Buyurtmani olib ketish",
     "pickupUnavailable": "Hozircha olib ketish buyurtmalari qabul qilinmaydi.",

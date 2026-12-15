@@ -13,7 +13,9 @@ export async function SiteHeader() {
           <Logo />
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <TelegramIdentityPanel />
+            {process.env.GITHUB_PAGES === "true" ? null : (
+              <TelegramIdentityPanel />
+            )}
             <span className="hidden items-center rounded-pill border border-line bg-surface px-3 py-1.5 text-[11px] font-bold text-ink-600 sm:inline-flex">
               {t("pickupLabel")}
             </span>

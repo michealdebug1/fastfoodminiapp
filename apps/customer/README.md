@@ -137,18 +137,11 @@ fields; signed `initData` and the bot-owned contact flow are verified server-sid
 
 ## GitHub Pages
 
-The `Deploy GitHub Pages` workflow publishes a static snapshot of the customer
-storefront when changes are pushed to `main`. Configure these repository
-Actions variables before the first deployment:
-
-- `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
-
-The menu and restaurant details are read from Supabase during the build, so
-they update on the next deployment rather than live. GitHub Pages cannot run
-the app's Telegram API or server-rendered order tracking; the static build
-omits those routes. The storefront checkout still submits directly to the
-Supabase RPC and shows a confirmation without status tracking.
+The `Deploy GitHub Pages` workflow publishes a static demo storefront when
+changes are pushed to `main`. It uses a local sample menu and does not require
+Supabase configuration. Checkout, Telegram account features, and order
+tracking are unavailable in this demo. The static build omits server-only
+routes.
 
 The project site is available at
 `https://michealdebug1.github.io/fastfoodminiapp/`.

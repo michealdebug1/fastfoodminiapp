@@ -50,7 +50,6 @@ export function CartSheet({
   const fallbackCheckoutKeys = useRef(new Map<string, string>());
   const warnedStorageFailure = useRef(false);
   const [checkoutPending, setCheckoutPending] = useState(false);
-  const [checkoutComplete, setCheckoutComplete] = useState(false);
   const [checkoutError, setCheckoutError] = useState<{
     fingerprint: string;
     message: string;
@@ -226,10 +225,6 @@ export function CartSheet({
         );
       }
       clearCart();
-      if (process.env.NEXT_PUBLIC_GITHUB_PAGES === "true") {
-        setCheckoutComplete(true);
-        return;
-      }
       onClose();
       router.push(`/orders/${order.order_id}?confirmed=1`);
     } catch (error) {
@@ -245,10 +240,7 @@ export function CartSheet({
       ref={dialogRef}
       className="cart-dialog"
       aria-labelledby="cart-sheet-title"
-      onClose={() => {
-        setCheckoutComplete(false);
-        onClose();
-      }}
+      onClose={onClose}
       onClick={handleBackdropClick}
     >
       <div className="flex max-h-[85dvh] flex-col overflow-hidden rounded-t-3xl bg-cream-50 shadow-float sm:rounded-3xl">
@@ -275,14 +267,6 @@ export function CartSheet({
         </div>
 
         <div className="flex-1 overflow-y-auto overscroll-contain px-5">
-          {checkoutComplete ? (
-            <p
-              className="mt-5 rounded-2xl bg-basil-50 p-4 text-sm font-bold leading-6 text-basil-700"
-              role="status"
-            >
-              {t("staticOrderSubmitted")}
-            </p>
-          ) : null}
           {isHydrated && detailedLines.length === 0 ? (
             <div className="flex flex-col items-center px-4 py-12 text-center">
               <span className="grid size-16 place-items-center rounded-full bg-cream-200 text-ink-500">
