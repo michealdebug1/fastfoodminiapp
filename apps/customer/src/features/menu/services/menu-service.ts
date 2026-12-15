@@ -1,8 +1,10 @@
 import "server-only";
 
 import { cache } from "react";
-import type { Json } from "@food-platform/shared";
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import type { Database, Json } from "@food-platform/shared";
 import { createClient } from "@/lib/supabase/server";
+import { getSupabasePublicConfig } from "@/lib/supabase/env";
 import type { Locale } from "@/i18n/routing";
 import type {
   MenuCatalog,
@@ -18,6 +20,15 @@ const accents: readonly ProductAccent[] = [
   "basil",
 ];
 
+async function createMenuClient() {
+  if (process.env.GITHUB_PAGES === "true") {
+    const { url, publishableKey } = getSupabasePublicConfig();
+    return createSupabaseClient<Database>(url, publishableKey);
+  }
+
+  return createClient();
+}
+
 function localizedText(value: Json, locale: Locale): string {
   if (typeof value === "string") return value;
   if (!value || Array.isArray(value) || typeof value !== "object") return "";
@@ -29,7 +40,7 @@ function localizedText(value: Json, locale: Locale): string {
 
 export const getMenuCatalog = cache(
   async (locale: Locale): Promise<MenuCatalog> => {
-    const supabase = await createClient();
+    const supabase = await createMenuClient();
     const { data: restaurant, error: restaurantError } = await supabase
       .from("restaurants")
       .select("id, name, address, phone, currency")
