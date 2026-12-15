@@ -30,6 +30,10 @@ const orderStatusKeys: Record<OrderStatus, OrderMessageKey> = {
   cancelled: "statusCancelled",
 };
 
+function orderStatusMessageKey(status: OrderStatus): OrderMessageKey {
+  return orderStatusKeys[status] ?? "statusPending";
+}
+
 function localizedText(value: Json, locale: Locale): string {
   if (typeof value === "string") return value;
   if (!value || Array.isArray(value) || typeof value !== "object") return "";
@@ -178,7 +182,7 @@ export default async function OrderConfirmationPage({
           />
         </div>
         <p className="mt-2 inline-flex rounded-full bg-yellow-100 px-3 py-1.5 text-sm font-extrabold text-ink-900">
-          {t(orderStatusKeys[order.status])}
+          {t(orderStatusMessageKey(order.status))}
         </p>
         <p className="mt-3 text-xs text-ink-500">
           {t("createdAt")}:{" "}
@@ -193,7 +197,7 @@ export default async function OrderConfirmationPage({
               <li className="relative text-xs" key={entry.id}>
                 <span className="absolute -left-[1.34rem] top-1 size-2 rounded-full bg-tomato-500" />
                 <p className="font-bold text-ink-800">
-                  {t(orderStatusKeys[entry.new_status])}
+                  {t(orderStatusMessageKey(entry.new_status))}
                 </p>
                 <time className="mt-0.5 block text-ink-400">
                   {format.dateTime(new Date(entry.created_at), {

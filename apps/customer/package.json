@@ -12,6 +12,7 @@
     "test": "node --experimental-strip-types --test tests/telegram-identity.test.mjs tests/checkout-idempotency.test.mjs tests/i18n-parity.test.mjs"
   },
   "dependencies": {
+    "@food-platform/shared": "*",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.2",
     "framer-motion": "^14.14.0",
