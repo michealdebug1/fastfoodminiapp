@@ -33,6 +33,22 @@ jobs:
         with:
           enablement: true
 
+      - name: Remove configured custom domain
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { data } = await github.rest.repos.getPages({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+            });
+            if (data.cname) {
+              await github.rest.repos.updatePages({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                cname: null,
+              });
+            }
+
       - name: Install dependencies
         run: npm ci
 
